@@ -127,6 +127,11 @@ An attempt's `outcome` is `delivered` (with `error: null`) or `failed`. Statisti
   attempts stay in the history.
 - Only `queued` and `retrying` notifications can be cancelled.
 
+## Sample cases
+
+[SAMPLE_CASES.md](SAMPLE_CASES.md) shows requests with their expected output. `npm run samples` runs them and shows the difference
+between the expected and the received output.
+
 ## Running the project
 
 Requires Node.js 20 or newer. Run these from this folder.
@@ -139,6 +144,7 @@ npm start                # http://localhost:3007
 
 ```bash
 npm test                 # everything
+npm run samples          # the sample cases
 npm run test:unit
 npm run test:integration
 npm run test:api
@@ -151,10 +157,10 @@ npm run lint
 Suggested time: **75–90 minutes**.
 
 - Resolve every bug report and complete every item under "Required changes". Some of the provided
-  tests fail today; all of them should pass when you are done.
-- The provided tests are examples, not the full specification. This document is the specification,
+  tests and sample cases fail today; all of them should pass when you are done.
+- The tests and sample cases are examples, not the full specification. This document is the specification,
   and your work is assessed against all of it.
-- Add tests for the behaviour you fix or build. Don't delete, skip or loosen the existing ones.
+- You don't have to write tests. Leave the provided tests and `samples/` as they are.
 - Keep what already works working, and keep the documented endpoints, status codes and the exports
   that the existing tests use.
 - Leave your finished work in this folder. No build step or packaging is needed.

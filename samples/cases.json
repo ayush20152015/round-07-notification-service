@@ -1,0 +1,197 @@
+[
+  {
+    "title": "A notification is delivered",
+    "explanation": "The worker picks it up shortly after the request.",
+    "steps": [
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "email",
+          "recipient": "asha@example.com",
+          "subject": "Receipt",
+          "body": "Thank you"
+        },
+        "save": {
+          "id": "id"
+        },
+        "expect": {
+          "status": 202,
+          "body": {
+            "type": "email",
+            "status": "queued",
+            "attempts": []
+          }
+        }
+      },
+      {
+        "request": "GET /api/notifications/{{id}}",
+        "withinSeconds": 3,
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "sent",
+            "nextAttemptAt": null,
+            "attempts": [
+              {
+                "outcome": "delivered",
+                "error": null
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "A refused recipient",
+    "explanation": "The simulated provider refuses recipients that contain \"invalid\" for good, so there is only one attempt.",
+    "steps": [
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "email",
+          "recipient": "invalid@example.com",
+          "subject": "Receipt",
+          "body": "Thank you"
+        },
+        "save": {
+          "id": "id"
+        },
+        "expect": {
+          "status": 202
+        }
+      },
+      {
+        "request": "GET /api/notifications/{{id}}",
+        "withinSeconds": 3,
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "failed",
+            "messageId": null,
+            "attempts": [
+              {
+                "outcome": "failed"
+              }
+            ]
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "The same dedupeKey twice",
+    "explanation": "The second request creates nothing.",
+    "steps": [
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "email",
+          "recipient": "asha@example.com",
+          "subject": "Receipt",
+          "body": "Thank you",
+          "dedupeKey": "order-7"
+        },
+        "save": {
+          "id": "id"
+        },
+        "expect": {
+          "status": 202
+        }
+      },
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "email",
+          "recipient": "asha@example.com",
+          "subject": "Receipt",
+          "body": "Thank you",
+          "dedupeKey": "order-7"
+        },
+        "expect": {
+          "status": 200,
+          "body": {
+            "id": "{{id}}"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "A phone number without a country code",
+    "explanation": "It must start with + and the country code.",
+    "steps": [
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "sms",
+          "recipient": "9876543210",
+          "body": "Hello"
+        },
+        "expect": {
+          "status": 400
+        }
+      }
+    ]
+  },
+  {
+    "title": "Statistics always show every status",
+    "explanation": "Nothing has been queued yet.",
+    "steps": [
+      {
+        "request": "GET /api/notifications/stats",
+        "expect": {
+          "status": 200,
+          "body": {
+            "queued": 0,
+            "sending": 0,
+            "retrying": 0,
+            "sent": 0,
+            "failed": 0,
+            "cancelled": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "title": "Retrying by hand",
+    "explanation": "Only a failed notification can be queued again.",
+    "steps": [
+      {
+        "request": "POST /api/notifications",
+        "body": {
+          "type": "email",
+          "recipient": "invalid@example.com",
+          "subject": "Receipt",
+          "body": "Thank you"
+        },
+        "save": {
+          "id": "id"
+        },
+        "expect": {
+          "status": 202
+        }
+      },
+      {
+        "request": "GET /api/notifications/{{id}}",
+        "withinSeconds": 3,
+        "expect": {
+          "status": 200,
+          "body": {
+            "status": "failed"
+          }
+        }
+      },
+      {
+        "request": "POST /api/notifications/{{id}}/retry",
+        "expect": {
+          "status": 202,
+          "body": {
+            "id": "{{id}}"
+          }
+        }
+      }
+    ]
+  }
+]
